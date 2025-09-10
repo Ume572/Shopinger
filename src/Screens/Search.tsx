@@ -416,7 +416,7 @@ const IMAGE_BASE_URL = 'https://shopinger.co.in';
 
 // ProductCard component to render individual product items
 const ProductCard = ({item, navigation}) => {
-  console.log("Item",item)
+  console.log('Item', item);
   // Add navigation prop here
   const imageUrl =
     item.variants &&
@@ -428,9 +428,12 @@ const ProductCard = ({item, navigation}) => {
 
   const displayPrice =
     item.variants && item.variants.length > 0
-      ? `₹${parseFloat(
-          item.variants[0].sellingprice || item.variants[0].price,
-        ).toFixed(2)}`
+      ? `₹${parseFloat(item.variants[0].sellingprice).toFixed(2)}`
+      : 'N/A';
+
+  const sellingPrice =
+    item.variants && item.variants.length > 0
+      ? `₹${parseFloat(item.variants[0].price).toFixed(2)}`
       : 'N/A';
 
   // Assuming mainCategory and subCategory are available in search results as well
@@ -495,7 +498,22 @@ const ProductCard = ({item, navigation}) => {
         ellipsizeMode="tail">
         {item.description}
       </Text> */}
-      <Text style={styles.productPrice}>{displayPrice}</Text>
+      <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
+        <Text
+          style={[
+            styles.productPrice,
+            {
+              textDecorationLine: 'line-through',
+              color: 'black',
+              fontWeight: '400',
+              fontSize: 12,
+            },
+          ]}>
+          {sellingPrice}
+        </Text>
+        <Text style={styles.productPrice}>{displayPrice}</Text>
+      </View>
+      {/* <Text style={styles.productPrice}>{displayPrice}</Text> */}
       {/* <View style={styles.ratingContainer}>
         {rating !== 'N/A' && (
           <Image

@@ -15,6 +15,7 @@ import { Picker } from '@react-native-picker/picker';
 
 const PickupAddress = ({ navigation, route }) => {
   const { GstDetails } = route.params;
+  console.log('GstDetails in PickupAddress:', GstDetails);
 
   const [pickupLocation, setPickupLocation] = useState('');
   const [plotNumber,setPlotNumber]=useState("")

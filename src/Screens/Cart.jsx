@@ -218,7 +218,7 @@ const ProductDetailsScreen = ({ navigation }) => {
             <Text style={styles.productReviewCount}>(60,290)</Text>
           </View>
 
-          <Text style={styles.sectionHeading}>Product details</Text>
+          <Text style={styles.sectionHeading}>Product Details</Text>
           <Text style={styles.productDescriptionText}>
             Perhaps the most iconic sneaker of all-time, this original Air Jordan 1 from the
             mid-1980s was at the forefront of the basketball sneaker revolution. The shoe
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     position: 'relative',
   },
-  carouselImage: {
+  carouselImage: { 
     width: width,
     height: '100%',
     resizeMode: 'contain', // or 'cover' depending on your image aspect ratio

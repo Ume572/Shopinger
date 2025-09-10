@@ -498,7 +498,249 @@
 
 // export default CreateAccountScreen;
 
-import React, {useState} from 'react';
+// import React, {useState} from 'react';
+// import {
+//   View,
+//   Text,
+//   TextInput,
+//   TouchableOpacity,
+//   StyleSheet,
+//   Dimensions,
+//   ActivityIndicator, // Import ActivityIndicator for loading state
+//   Alert, // Import Alert for user feedback
+// } from 'react-native';
+// import Icon from 'react-native-vector-icons/Feather'; // For eye icon
+
+// // Import the axiosInstance from your axiosConfig.js file
+// import axiosInstance from '../utils/AxiosInstance'; // Adjust the path as per your project structure
+
+// const {width} = Dimensions.get('window');
+
+// const CreateAccountScreen = ({navigation}) => {
+//   const [name, setName] = useState('');
+//   const [email, setEmail] = useState('');
+//   const [password, setPassword] = useState('');
+//   const [confirmPassword, setConfirmPassword] = useState(''); // New state for confirm password
+//   const [phone, setPhone] = useState(''); // New state for phone number
+//   const [showPassword, setShowPassword] = useState(false);
+//   const [showConfirmPassword, setShowConfirmPassword] = useState(false); // New state for confirm password eye icon
+//   const [loading, setLoading] = useState(false); // New state for loading indicator
+
+//   const handleCreateAccount = async () => {
+//     // Basic validation - now checks for name, email, password, confirm password, and phone
+//     if (!name || !email || !password || !confirmPassword || !phone) {
+//       Alert.alert('Error', 'Please fill in all fields.');
+//       return;
+//     }
+
+//     // Frontend validation for confirm password
+//     if (password !== confirmPassword) {
+//       Alert.alert('Error', 'Passwords do not match.');
+//       return;
+//     }
+
+//     // Basic phone number validation (optional, but good practice)
+//     if (phone.length < 10 || isNaN(phone)) {
+//       Alert.alert('Error', 'Please enter a valid 10-digit phone number.');
+//       return;
+//     }
+
+//     setLoading(true); // Start loading
+
+//     try {
+//       // Prepare data for x-www-form-urlencoded
+//       // The API expects 'name', 'email', 'password', and 'phone' in this format for registration
+//       const requestBody = new URLSearchParams();
+//       requestBody.append('name', name);
+//       requestBody.append('email', email);
+//       requestBody.append('password', password);
+//       requestBody.append('phone', phone); // Append the new phone field
+
+//       const response = await axiosInstance.post(
+//         '/public/user-register',
+//         requestBody.toString(),
+//         {
+//           headers: {
+//             'Content-Type': 'application/x-www-form-urlencoded',
+//           },
+//         },
+//       );
+
+//       console.log('Registration successful:', response.data);
+
+//       if (response.data.success) {
+//         Alert.alert('Success', 'Account created successfully! OTP sent.');
+//         navigation.navigate('otpVerify', {
+//           userId: response.data.user.id,
+//           phone: response.data.user.phone,
+//         });
+//       } else {
+//         // Handle API success: false, but still a 200 OK response
+//         Alert.alert(
+//           'Registration Failed',
+//           response.data.message ||
+//             'Failed to create account. Please try again.',
+//         );
+//       }
+//     } catch (error) {
+//       console.error('Registration error:', error);
+//       if (error.response) {
+//         // The request was made and the server responded with a status code
+//         // that falls out of the range of 2xx
+//         console.error('Error response data:', error.response.data);
+//         console.error('Error response status:', error.response.status);
+//         console.error('Error response headers:', error.response.headers);
+//         Alert.alert(
+//           'Registration Failed',
+//           error.response.data.message ||
+//             'An error occurred during registration. Please try again.',
+//         );
+//       } else if (error.request) {
+//         // The request was made but no response was received
+//         console.error('Error request:', error.request);
+//         Alert.alert(
+//           'Network Error',
+//           'No response from server. Please check your internet connection.',
+//         );
+//       } else {
+//         // Something happened in setting up the request that triggered an Error
+//         console.error('Error message:', error.message);
+//         Alert.alert('Error', error.message || 'An unexpected error occurred.');
+//       }
+//     } finally {
+//       setLoading(false); // End loading
+//     }
+//   };
+
+//   return (
+//     <View style={styles.container}>
+//       <Text style={styles.titleText}>Create an account</Text>
+
+//       {/* Name Input Field */}
+//       <View style={styles.inputContainer}>
+//         <Icon name="user" size={20} color="#888" style={styles.inputIcon} />
+//         <TextInput
+//           style={styles.input}
+//           placeholder="Full Name"
+//           placeholderTextColor="#999"
+//           value={name}
+//           onChangeText={setName}
+//           keyboardType="default"
+//           autoCapitalize="words"
+//           editable={!loading} // Disable input when loading
+//         />
+//       </View>
+
+//       {/* Email Input Field */}
+//       <View style={styles.inputContainer}>
+//         <Icon name="mail" size={20} color="#888" style={styles.inputIcon} />
+//         <TextInput
+//           style={styles.input}
+//           placeholder="Email Address"
+//           placeholderTextColor="#999"
+//           value={email}
+//           onChangeText={setEmail}
+//           keyboardType="email-address"
+//           autoCapitalize="none"
+//           editable={!loading} // Disable input when loading
+//         />
+//       </View>
+
+//       {/* Phone Input Field */}
+//       <View style={styles.inputContainer}>
+//         <Icon name="phone" size={20} color="#888" style={styles.inputIcon} />
+//         <TextInput
+//           style={styles.input}
+//           placeholder="Phone Number"
+//           placeholderTextColor="#999"
+//           value={phone}
+//           onChangeText={setPhone}
+//           keyboardType="phone-pad" // Use phone-pad keyboard
+//           editable={!loading} // Disable input when loading
+//           maxLength={10} // Assuming a 10-digit phone number
+//         />
+//       </View>
+
+//       {/* Password Input Field */}
+//       <View style={styles.inputContainer}>
+//         <Icon name="lock" size={20} color="#888" style={styles.inputIcon} />
+//         <TextInput
+//           style={styles.input}
+//           placeholder="Password"
+//           placeholderTextColor="#999"
+//           secureTextEntry={!showPassword}
+//           value={password}
+//           onChangeText={setPassword}
+//           editable={!loading} // Disable input when loading
+//         />
+//         <TouchableOpacity
+//           style={styles.eyeIcon}
+//           onPress={() => setShowPassword(!showPassword)}
+//           disabled={loading}>
+//           <Icon
+//             name={showPassword ? 'eye' : 'eye-off'}
+//             size={20}
+//             color="#888"
+//           />
+//         </TouchableOpacity>
+//       </View>
+
+//       {/* Confirm Password Input Field */}
+//       <View style={styles.inputContainer}>
+//         <Icon name="lock" size={20} color="#888" style={styles.inputIcon} />
+//         <TextInput
+//           style={styles.input}
+//           placeholder="Confirm Password"
+//           placeholderTextColor="#999"
+//           secureTextEntry={!showConfirmPassword}
+//           value={confirmPassword}
+//           onChangeText={setConfirmPassword}
+//           editable={!loading} // Disable input when loading
+//         />
+//         <TouchableOpacity
+//           style={styles.eyeIcon}
+//           onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+//           disabled={loading}>
+//           <Icon
+//             name={showConfirmPassword ? 'eye' : 'eye-off'}
+//             size={20}
+//             color="#888"
+//           />
+//         </TouchableOpacity>
+//       </View>
+
+//       <Text style={styles.termsText}>
+//         By clicking the <Text style={styles.registerLink}>Register</Text>{' '}
+//         button, you agree to the public offer
+//       </Text>
+
+//       <TouchableOpacity
+//         style={styles.createAccountButton}
+//         onPress={handleCreateAccount}
+//         disabled={loading}>
+//         {loading ? (
+//           <ActivityIndicator color="#fff" />
+//         ) : (
+//           <Text style={styles.createAccountButtonText}>Create Account</Text>
+//         )}
+//       </TouchableOpacity>
+
+//       {/* <Text style={styles.orContinueWith}>- OR Continue with -</Text> */}
+
+//       <View style={styles.alreadyHaveAccountContainer}>
+//         <Text style={styles.alreadyHaveAccountText}>
+//           I Already Have an Account{' '}
+//         </Text>
+//         <TouchableOpacity onPress={() => navigation.navigate('LoginScreen')}>
+//           <Text style={styles.loginLink}>Login</Text>
+//         </TouchableOpacity>
+//       </View>
+//     </View>
+//   );
+// };
+
+
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -506,109 +748,72 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
-  ActivityIndicator, // Import ActivityIndicator for loading state
-  Alert, // Import Alert for user feedback
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Feather'; // For eye icon
+import Icon from 'react-native-vector-icons/Feather';
+import axiosInstance from '../utils/AxiosInstance';
 
-// Import the axiosInstance from your axiosConfig.js file
-import axiosInstance from '../utils/AxiosInstance'; // Adjust the path as per your project structure
+const { width } = Dimensions.get('window');
 
-const {width} = Dimensions.get('window');
-
-const CreateAccountScreen = ({navigation}) => {
+const CreateAccountScreen = ({ navigation }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState(''); // New state for confirm password
-  const [phone, setPhone] = useState(''); // New state for phone number
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [phone, setPhone] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false); // New state for confirm password eye icon
-  const [loading, setLoading] = useState(false); // New state for loading indicator
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleCreateAccount = async () => {
-    // Basic validation - now checks for name, email, password, confirm password, and phone
     if (!name || !email || !password || !confirmPassword || !phone) {
       Alert.alert('Error', 'Please fill in all fields.');
       return;
     }
 
-    // Frontend validation for confirm password
     if (password !== confirmPassword) {
       Alert.alert('Error', 'Passwords do not match.');
       return;
     }
 
-    // Basic phone number validation (optional, but good practice)
     if (phone.length < 10 || isNaN(phone)) {
       Alert.alert('Error', 'Please enter a valid 10-digit phone number.');
       return;
     }
 
-    setLoading(true); // Start loading
+    setLoading(true);
 
     try {
-      // Prepare data for x-www-form-urlencoded
-      // The API expects 'name', 'email', 'password', and 'phone' in this format for registration
       const requestBody = new URLSearchParams();
       requestBody.append('name', name);
       requestBody.append('email', email);
       requestBody.append('password', password);
-      requestBody.append('phone', phone); // Append the new phone field
+      requestBody.append('phone', phone);
 
       const response = await axiosInstance.post(
         '/public/user-register',
         requestBody.toString(),
-        {
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-        },
+        { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
       );
 
-      console.log('Registration successful:', response.data);
-
       if (response.data.success) {
-        Alert.alert('Success', 'Account created successfully! OTP sent.');
-        navigation.navigate('otpVerify', {
-          userId: response.data.user.id,
-          phone: response.data.user.phone,
-        });
+        Alert.alert('Success', 'Account created successfully! Please login.');
+        navigation.navigate('LoginScreen'); // ✅ Go to login after signup success
       } else {
-        // Handle API success: false, but still a 200 OK response
         Alert.alert(
           'Registration Failed',
-          response.data.message ||
-            'Failed to create account. Please try again.',
+          response.data.message || 'Failed to create account. Please try again.'
         );
       }
     } catch (error) {
       console.error('Registration error:', error);
-      if (error.response) {
-        // The request was made and the server responded with a status code
-        // that falls out of the range of 2xx
-        console.error('Error response data:', error.response.data);
-        console.error('Error response status:', error.response.status);
-        console.error('Error response headers:', error.response.headers);
-        Alert.alert(
-          'Registration Failed',
-          error.response.data.message ||
-            'An error occurred during registration. Please try again.',
-        );
-      } else if (error.request) {
-        // The request was made but no response was received
-        console.error('Error request:', error.request);
-        Alert.alert(
-          'Network Error',
-          'No response from server. Please check your internet connection.',
-        );
-      } else {
-        // Something happened in setting up the request that triggered an Error
-        console.error('Error message:', error.message);
-        Alert.alert('Error', error.message || 'An unexpected error occurred.');
-      }
+      Alert.alert(
+        'Error',
+        error.response?.data?.message || 'An error occurred during registration.'
+      );
     } finally {
-      setLoading(false); // End loading
+      setLoading(false);
     }
   };
 
@@ -616,7 +821,7 @@ const CreateAccountScreen = ({navigation}) => {
     <View style={styles.container}>
       <Text style={styles.titleText}>Create an account</Text>
 
-      {/* Name Input Field */}
+      {/* Name Input */}
       <View style={styles.inputContainer}>
         <Icon name="user" size={20} color="#888" style={styles.inputIcon} />
         <TextInput
@@ -625,13 +830,11 @@ const CreateAccountScreen = ({navigation}) => {
           placeholderTextColor="#999"
           value={name}
           onChangeText={setName}
-          keyboardType="default"
-          autoCapitalize="words"
-          editable={!loading} // Disable input when loading
+          editable={!loading}
         />
       </View>
 
-      {/* Email Input Field */}
+      {/* Email Input */}
       <View style={styles.inputContainer}>
         <Icon name="mail" size={20} color="#888" style={styles.inputIcon} />
         <TextInput
@@ -642,11 +845,11 @@ const CreateAccountScreen = ({navigation}) => {
           onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
-          editable={!loading} // Disable input when loading
+          editable={!loading}
         />
       </View>
 
-      {/* Phone Input Field */}
+      {/* Phone Input */}
       <View style={styles.inputContainer}>
         <Icon name="phone" size={20} color="#888" style={styles.inputIcon} />
         <TextInput
@@ -655,13 +858,13 @@ const CreateAccountScreen = ({navigation}) => {
           placeholderTextColor="#999"
           value={phone}
           onChangeText={setPhone}
-          keyboardType="phone-pad" // Use phone-pad keyboard
-          editable={!loading} // Disable input when loading
-          maxLength={10} // Assuming a 10-digit phone number
+          keyboardType="phone-pad"
+          maxLength={10}
+          editable={!loading}
         />
       </View>
 
-      {/* Password Input Field */}
+      {/* Password Input */}
       <View style={styles.inputContainer}>
         <Icon name="lock" size={20} color="#888" style={styles.inputIcon} />
         <TextInput
@@ -671,21 +874,17 @@ const CreateAccountScreen = ({navigation}) => {
           secureTextEntry={!showPassword}
           value={password}
           onChangeText={setPassword}
-          editable={!loading} // Disable input when loading
+          editable={!loading}
         />
         <TouchableOpacity
           style={styles.eyeIcon}
           onPress={() => setShowPassword(!showPassword)}
           disabled={loading}>
-          <Icon
-            name={showPassword ? 'eye' : 'eye-off'}
-            size={20}
-            color="#888"
-          />
+          <Icon name={showPassword ? 'eye' : 'eye-off'} size={20} color="#888" />
         </TouchableOpacity>
       </View>
 
-      {/* Confirm Password Input Field */}
+      {/* Confirm Password Input */}
       <View style={styles.inputContainer}>
         <Icon name="lock" size={20} color="#888" style={styles.inputIcon} />
         <TextInput
@@ -695,7 +894,7 @@ const CreateAccountScreen = ({navigation}) => {
           secureTextEntry={!showConfirmPassword}
           value={confirmPassword}
           onChangeText={setConfirmPassword}
-          editable={!loading} // Disable input when loading
+          editable={!loading}
         />
         <TouchableOpacity
           style={styles.eyeIcon}
@@ -710,8 +909,8 @@ const CreateAccountScreen = ({navigation}) => {
       </View>
 
       <Text style={styles.termsText}>
-        By clicking the <Text style={styles.registerLink}>Register</Text>{' '}
-        button, you agree to the public offer
+        By clicking the <Text style={styles.registerLink}>Register</Text> button,
+        you agree to the public offer
       </Text>
 
       <TouchableOpacity
@@ -725,12 +924,8 @@ const CreateAccountScreen = ({navigation}) => {
         )}
       </TouchableOpacity>
 
-      {/* <Text style={styles.orContinueWith}>- OR Continue with -</Text> */}
-
       <View style={styles.alreadyHaveAccountContainer}>
-        <Text style={styles.alreadyHaveAccountText}>
-          I Already Have an Account{' '}
-        </Text>
+        <Text style={styles.alreadyHaveAccountText}>I Already Have an Account </Text>
         <TouchableOpacity onPress={() => navigation.navigate('LoginScreen')}>
           <Text style={styles.loginLink}>Login</Text>
         </TouchableOpacity>
@@ -738,6 +933,8 @@ const CreateAccountScreen = ({navigation}) => {
     </View>
   );
 };
+
+
 
 const styles = StyleSheet.create({
   container: {

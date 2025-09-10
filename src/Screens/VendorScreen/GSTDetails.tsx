@@ -1,10 +1,12 @@
 import {
   ActivityIndicator,
+  Linking,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
+  ScrollView,
 } from 'react-native';
 import React, { useState } from 'react';
 
@@ -16,6 +18,7 @@ const GSTDetails = ({ navigation }) => {
   // Error states
   const [gstinError, setGstinError] = useState('');
   const [eidError, setEidError] = useState('');
+  const [generalError, setGeneralError] = useState('');
 
   const validate = () => {
     let valid = true;
@@ -23,20 +26,28 @@ const GSTDetails = ({ navigation }) => {
     // Reset errors
     setGstinError('');
     setEidError('');
+    setGeneralError('');
 
-    // GSTIN validation
-    if (!gstin.trim()) {
-      setGstinError('GSTIN Number is required.');
-      valid = false;
-    } else if (gstin.trim().length !== 15) {
-      setGstinError('GSTIN must be 15 characters.');
+    // Check at least one field is entered
+    if (!gstin.trim() && !eid.trim()) {
+      setGeneralError('Please enter either GSTIN or EID to continue.');
       valid = false;
     }
 
-    // EID validation (optional)
-    if (eid && eid.trim().length !== 10) {
-      setEidError('EID Number must be 10 digits.');
-      valid = false;
+    // GSTIN validation
+    if (gstin.trim()) {
+      if (gstin.trim().length !== 15) {
+        setGstinError('GSTIN must be 15 characters.');
+        valid = false;
+      }
+    }
+
+    // EID validation
+    if (eid.trim()) {
+      if (eid.trim().length !== 10) {
+        setEidError('EID Number must be 10 digits.');
+        valid = false;
+      }
     }
 
     return valid;
@@ -54,7 +65,7 @@ const GSTDetails = ({ navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={{ flex: 1, backgroundColor: '#fff' }} contentContainerStyle={styles.container}>
       <Text style={styles.titleText}>GST Details</Text>
 
       {/* GSTIN Input */}
@@ -74,7 +85,7 @@ const GSTDetails = ({ navigation }) => {
       <View style={styles.inputContainer}>
         <TextInput
           style={styles.input}
-          placeholder="Enter EID Number (optional)"
+          placeholder="Enter EID Number"
           placeholderTextColor="#999"
           value={eid}
           onChangeText={setEid}
@@ -84,6 +95,8 @@ const GSTDetails = ({ navigation }) => {
         />
       </View>
       {eidError ? <Text style={styles.errorText}>{eidError}</Text> : null}
+
+      {generalError ? <Text style={styles.errorText}>{generalError}</Text> : null}
 
       {/* Continue Button */}
       <TouchableOpacity
@@ -97,7 +110,38 @@ const GSTDetails = ({ navigation }) => {
           <Text style={styles.createAccountButtonText}>Continue</Text>
         )}
       </TouchableOpacity>
-    </View>
+
+      {/* Extra Info Section */}
+      <View style={styles.infoBox}>
+        <Text style={styles.infoTitle}>Get EID in minutes & sell in your registered state</Text>
+
+        <Text style={styles.infoStep}>1. Apply for Enrolment ID</Text>
+        <Text style={styles.infoText}>Go to the GST website (only PAN required).</Text>
+        <Text
+          style={styles.linkText}
+          onPress={() => Linking.openURL('https://www.youtube.com/')}
+        >
+          Watch this video to learn more: YouTube Guide
+        </Text>
+
+        <Text style={styles.infoStep}>2. Enter Enrolment ID here to complete account setup</Text>
+        <Text style={styles.infoText}>
+          Once your ID is created, copy and paste it into the required field to complete your setup.
+        </Text>
+
+        <Text style={styles.infoTitle}>Important tips to create Enrolment ID</Text>
+        <Text style={styles.infoText}>
+          Return to the Shopinger page and paste the EID to verify.
+        </Text>
+
+        <Text
+          style={styles.linkText}
+          onPress={() => Linking.openURL('https://www.gst.gov.in/')}
+        >
+          Click here to obtain Enrolment ID/UIN: GST Registration Portal
+        </Text>
+      </View>
+    </ScrollView>
   );
 };
 
@@ -105,11 +149,9 @@ export default GSTDetails;
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: '#fff',
     padding: 20,
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
   },
   titleText: {
     fontSize: 32,
@@ -153,5 +195,35 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     alignSelf: 'flex-start',
     marginLeft: 5,
+  },
+  infoBox: {
+    marginTop: 40,
+    backgroundColor: '#f9f9f9',
+    borderRadius: 10,
+    padding: 15,
+    width: '100%',
+  },
+  infoTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333',
+    marginVertical: 10,
+  },
+  infoStep: {
+    fontSize: 15,
+    fontWeight: '600',
+    marginTop: 10,
+    color: '#444',
+  },
+  infoText: {
+    fontSize: 14,
+    color: '#555',
+    marginVertical: 5,
+  },
+  linkText: {
+    fontSize: 14,
+    color: '#0066cc',
+    marginVertical: 5,
+    textDecorationLine: 'underline',
   },
 });

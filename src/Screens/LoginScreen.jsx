@@ -550,7 +550,7 @@
 // // export default LoginScreen;
 
 
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import {
   View,
   Text,
@@ -561,6 +561,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
  import axios from 'axios'; 
+ import { BackHandler } from 'react-native';
 import Icon from 'react-native-vector-icons/Feather';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axiosInstance from '../utils/AxiosInstance'; 
@@ -578,7 +579,61 @@ const LoginScreen = () => {
   const [message, setMessage] = useState(null);
 
   // Send OTP API
-  const handleSendOtp = async () => {
+  // const handleSendOtp = async () => {
+  //   if (!phone || phone.length !== 10) {
+  //     setMessage({ type: 'error', text: 'Enter valid 10-digit number' });
+  //     return;
+  //   }
+  //   setLoading(true);
+  //   setMessage(null);
+
+  //   try {
+  //     const formData = new URLSearchParams();
+  //     formData.append('mobile', phone);
+
+  //     const res = await axiosInstance.post(
+  //       '/public/user-login-with-otp',
+  //       formData.toString(),
+  //       { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+  //     );
+
+  //     if (res.data.success) {
+  //       setMessage({ type: 'success', text: 'OTP sent successfully!' });
+  //       setShowOtpInput(true);
+  //     } else {
+  //       setMessage({ type: 'error', text: res.data.message || 'Failed to send OTP' });
+  //     }
+  //   } catch (err) {
+  //       const backendMsg = err?.response?.data?.message || err.message || 'Something went wrong!';
+  //     console.log('Error:', backendMsg, err);
+  //     setMessage({ type: 'error', text: backendMsg });
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+useEffect(() => {
+  const backAction = () => {
+    if (showOtpInput) {
+      setShowOtpInput(false); // OTP screen se wapas
+      setOtp("");             // OTP clear
+      return true;            // system ko bol do "main handle kar liya"
+    }
+    return false; // agar OTP screen nahi hai toh normal back chale
+  };
+
+  const backHandler = BackHandler.addEventListener(
+    "hardwareBackPress",
+    backAction
+  );
+
+  return () => backHandler.remove(); // cleanup
+}, [showOtpInput]);
+
+
+
+
+      const  handleSendOtp = async () => {
     if (!phone || phone.length !== 10) {
       setMessage({ type: 'error', text: 'Enter valid 10-digit number' });
       return;
@@ -588,10 +643,10 @@ const LoginScreen = () => {
 
     try {
       const formData = new URLSearchParams();
-      formData.append('mobile', phone);
+      formData.append('phone', phone);
 
       const res = await axiosInstance.post(
-        '/public/user-login-with-otp',
+        'public/user-login-and-register-with-otp',
         formData.toString(),
         { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
       );
@@ -603,15 +658,67 @@ const LoginScreen = () => {
         setMessage({ type: 'error', text: res.data.message || 'Failed to send OTP' });
       }
     } catch (err) {
-      console.log(err);
-      setMessage({ type: 'error', text: 'Something went wrong!' });
+        const backendMsg = err?.response?.data?.message || err.message || 'Something went wrong!';
+      console.log('Error:', backendMsg, err);
+      setMessage({ type: 'error', text: backendMsg });
     } finally {
       setLoading(false);
     }
   };
-
   // Verify OTP API
-  const handleVerifyOtp = async () => {
+  // const handleVerifyOtp = async () => {
+  //   if (!otp || otp.length !== 4) {
+  //     setMessage({ type: 'error', text: 'Enter valid 4-digit OTP' });
+  //     return;
+  //   }
+  //   setLoading(true);
+  //   setMessage(null);
+
+  //   try {
+  //     const formData = new URLSearchParams();
+  //     formData.append('mobile', phone);
+  //     formData.append('otp', otp);
+
+  //     const res = await axiosInstance.post(
+  //       '/public/user-verify-login-otp',
+  //       formData.toString(),
+  //       { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+  //     );
+
+  //     if (res.data.success) {
+  //       await AsyncStorage.setItem('isGuest', 'false');
+  //       console.log("USE url::::::",res.data)
+
+  //        const {token, user} = res.data;
+  //       const userEmail = user.email;
+  //       const userId = user.id;
+  //       const userRole = user.role;
+  //       const userPhone = user.phone;
+  //       const userName = user.name;
+
+  //       // Store the extracted data using the storeUserData function
+  //       await storeUserData({
+  //         name: userName,
+  //         email: userEmail,
+  //         token: token,
+  //         userId: userId,
+  //         role: userRole,
+  //         phone: userPhone,
+  //       });
+  //       navigation.reset({ index: 0, routes: [{ name: 'GetStarted' }] });
+  //     } else {
+  //       setMessage({ type: 'error', text: res.data.message || 'Invalid OTP' });
+  //     }
+  //   } catch (err) {
+  //     console.log(err);
+  //     setMessage({ type: 'error', text: 'Something went wrong!' });
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+
+     const handleVerifyOtp = async () => {
     if (!otp || otp.length !== 4) {
       setMessage({ type: 'error', text: 'Enter valid 4-digit OTP' });
       return;
@@ -625,7 +732,7 @@ const LoginScreen = () => {
       formData.append('otp', otp);
 
       const res = await axiosInstance.post(
-        '/public/user-verify-login-otp',
+        'public/user-verify-login-otp',
         formData.toString(),
         { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
       );
@@ -655,27 +762,68 @@ const LoginScreen = () => {
         setMessage({ type: 'error', text: res.data.message || 'Invalid OTP' });
       }
     } catch (err) {
-      console.log(err);
-      setMessage({ type: 'error', text: 'Something went wrong!' });
-    } finally {
-      setLoading(false);
+    const backendMsg = err?.response?.data?.message || err.message || 'Something went wrong!';
+    console.log('Verify OTP Error:', backendMsg, err);
+    setMessage({ type: 'error', text: backendMsg });
+  } finally {
+    setLoading(false);
     }
   };
+  // // Skip login
+  // const handleSkip = async () => {
+  //   await AsyncStorage.setItem('isGuest', 'true');
+  //   navigation.reset({ index: 0, routes: [{ name: 'GetStarted' }] });
+  // };
 
-  // Skip login
   const handleSkip = async () => {
-    await AsyncStorage.setItem('isGuest', 'true');
-    navigation.reset({ index: 0, routes: [{ name: 'GetStarted' }] });
-  };
+  await AsyncStorage.setItem('isGuest', 'true');
+  
+  // guest के लिए dummy user data डाल दो
+  await storeUserData({
+    name: "Guest User",
+    email: "",
+    token: "",
+    userId: "",
+    role: "guest",
+    phone: "",
+  });
+
+  navigation.reset({ index: 0, routes: [{ name: 'GetStarted' }] });
+};
+
 
   return (
     <View style={styles.container}>
-      {/* Login as Vendor Button */}
+      Login as Vendor Button
       <TouchableOpacity
         onPress={() => navigation.navigate('VendorStackNavigator')}
         style={styles.vendorButton}>
         <Text style={styles.vendorButtonText}>Login As a Vendor</Text>
       </TouchableOpacity>
+
+{/* Top Row: Back Button (only on OTP screen) + Vendor Button */}
+<View style={styles.topRow}>
+  {showOtpInput && (
+    <TouchableOpacity
+      style={styles.backButton}
+      onPress={() => {
+        setShowOtpInput(false);
+        setOtp("");
+      }}
+    >
+      <Icon name="arrow-left" size={24} color="#333" />
+    </TouchableOpacity>
+  )}
+
+  {/* <TouchableOpacity
+    onPress={() => navigation.navigate('VendorStackNavigator')}
+    style={styles.vendorButton}
+  >
+    <Text style={styles.vendorButtonText}>Login As a Vendor</Text>
+  </TouchableOpacity> */}
+</View>
+
+
 
       <Text style={styles.welcomeText}>Welcome!</Text>
 
@@ -731,7 +879,7 @@ const LoginScreen = () => {
           {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Verify OTP</Text>}
         </TouchableOpacity>
       )}
-
+         
       {/* Message Box */}
       {message && (
         <View style={[styles.messageBox, message.type === 'error' ? styles.errorBox : styles.successBox]}>
@@ -741,18 +889,34 @@ const LoginScreen = () => {
         </View>
       )}
 
+
+
+      {showOtpInput && (
+  <TouchableOpacity
+    style={styles.resendButton}
+    onPress={() => {
+      setShowOtpInput(false); // OTP hide
+      setOtp("");             // OTP clear
+      setMessage(null);           // (optional) phone भी clear कर सकते हो)
+    }}
+  >
+    <Text style={styles.resendText}>Re-Send</Text>
+  </TouchableOpacity>
+)}
+
+
       {/* Skip Button */}
       <TouchableOpacity style={styles.skipButton} onPress={handleSkip}>
-        <Text style={styles.skipButtonText}>Skip</Text>
+        <Text style={styles.skipButtonText}>SkipLogin</Text>
       </TouchableOpacity>
 
       {/* Sign Up Link */}
-      <View style={styles.createAccountContainer}>
+      {/* <View style={styles.createAccountContainer}>
         <Text style={styles.createAccountText}>Create an account </Text>
         <TouchableOpacity onPress={() => navigation.navigate('CreateAccountScreen')}>
           <Text style={styles.signUpText}>Sign Up</Text>
         </TouchableOpacity>
-      </View>
+      </View> */}
     </View>
   );
 };
@@ -777,6 +941,42 @@ const styles = StyleSheet.create({
   successBox: { backgroundColor: '#e0ffe0', borderColor: 'green', borderWidth: 1 },
   errorText: { color: 'red', fontSize: 14 },
   successText: { color: 'green', fontSize: 14 },
+  topRow: {
+  position: 'absolute',
+  top: 50,
+  left: 20,
+  right: 20,
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+},
+
+backButton: {
+  padding: 5,
+},
+resendButton: {
+  marginTop: 5,
+  alignSelf: 'flex-end', // screen के right में दिखाने के लिए
+},
+resendText: {
+  color: '#FF6F00',
+  fontWeight: 'bold',
+  fontSize: 16,
+  textDecorationLine: 'underline',
+},
+
+
+// vendorButton: {
+//   // pehle wala position hata do
+// },
+
+// vendorButtonText: {
+//   color: '#FF6F00',
+//   textDecorationLine: 'underline',
+//   fontWeight: 'bold',
+// },
+
+
 });
 
 export default LoginScreen;

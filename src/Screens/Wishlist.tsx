@@ -1369,7 +1369,7 @@ const ProductCard = ({item, navigation, onRemoveWishlist}) => {
         {item.name}
       </Text>
       <Text style={styles.productCategory}>{categoryText}</Text>
-      <View style={styles.priceStockContainer}>
+      {/* <View style={styles.priceStockContainer}>
         <Text style={styles.productPrice}>{displayPrice}</Text>
         <Text
           style={[
@@ -1378,7 +1378,21 @@ const ProductCard = ({item, navigation, onRemoveWishlist}) => {
           ]}>
           {stockStatus}
         </Text>
-      </View>
+      </View> */}
+
+      <View style={styles.priceStockContainer}>
+  {stockStatus === 'In Stock' && (
+    <Text style={styles.productPrice}>{displayPrice}</Text>
+  )}
+  <Text
+    style={[
+      styles.stockStatus,
+      {color: stockStatus === 'In Stock' ? 'green' : 'red'},
+    ]}>
+    {stockStatus}
+  </Text>
+</View>
+
     </TouchableOpacity>
   );
 };

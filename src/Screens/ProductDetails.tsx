@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -12,11 +12,14 @@ import {
   Alert,
   TextInput,
 } from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import Heart from 'react-native-vector-icons/Fontisto';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Feather from 'react-native-vector-icons/Feather';
 import axiosInstance from '../utils/AxiosInstance';
+import RenderHtml from 'react-native-render-html';
+// import HTMLView from 'react-native-htmlview';
 
-const {width, height} = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
 // Helper function to calculate review statistics
 const calculateReviewStats = reviews => {
@@ -24,12 +27,12 @@ const calculateReviewStats = reviews => {
     return {
       averageRating: '0.0',
       totalReviews: 0,
-      starDistribution: {5: 0, 4: 0, 3: 0, 2: 0, 1: 0},
+      starDistribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
     };
   }
 
   let totalStarsSum = 0;
-  const distribution = {5: 0, 4: 0, 3: 0, 2: 0, 1: 0};
+  const distribution = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
 
   reviews.forEach(review => {
     totalStarsSum += review.stars;
@@ -41,10 +44,19 @@ const calculateReviewStats = reviews => {
   const averageRating = (totalStarsSum / reviews.length).toFixed(1);
   const totalReviews = reviews.length;
 
-  return {averageRating, totalReviews, starDistribution: distribution};
+  return { averageRating, totalReviews, starDistribution: distribution };
 };
 
-const ProductDetailsScreen = ({navigation, route}) => {
+const ProductDetailsScreen = ({ navigation, route }) => {
+
+
+  // heart wishlist
+  const [isWishlisted, setIsWishlisted] = useState(false);
+
+//   const [isWishlisted, setIsWishlisted] = useState(
+//   product?.isWishlisted || false
+// );
+
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [productData, setProductData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -59,6 +71,9 @@ const ProductDetailsScreen = ({navigation, route}) => {
   const [availabilityStatus, setAvailabilityStatus] = useState(null);
   const [checkingAvailability, setCheckingAvailability] = useState(false);
 
+  const [vendorName, setVendorName] = useState('');
+  const [pickupPinCode, setPickupPinCode] = useState('');
+
   // States for dynamic review data
   const [averageRating, setAverageRating] = useState('0.0');
   const [totalReviewsCount, setTotalReviewsCount] = useState(0);
@@ -70,8 +85,32 @@ const ProductDetailsScreen = ({navigation, route}) => {
     1: 0,
   });
 
-  const {productSlug} = route.params;
+  const { productSlug } = route.params;
 
+
+const handleToggleWishlist = async () => {
+  try {
+    const response = await axiosInstance.post('/web/add-to-wishlist', {
+      productId: productData?.id,
+    });
+
+    if (response.data.success) {
+      setIsWishlisted(prev => !prev);
+      Alert.alert(
+        'Success',
+        `Product ${isWishlisted ? 'removed from' : 'added to'} wishlist!`
+      );
+    } else {
+      Alert.alert('Error', response.data.message || 'Failed to update wishlist.');
+    }
+  } catch (error) {
+    console.error('Error toggling wishlist:', error);
+    Alert.alert('Error', 'Could not update wishlist. Please try again.');
+  }
+};
+
+
+       
   const fetchProductDetails = async () => {
     setLoading(true);
     setError(null);
@@ -86,9 +125,12 @@ const ProductDetailsScreen = ({navigation, route}) => {
         response.data.data.product
       ) {
         const fetchedProduct = response.data.data.product;
+
         setProductData(fetchedProduct);
         setSelectedAttributes(fetchedProduct?.variants[0]);
         setSelectedVariant(fetchedProduct?.variants[0].sku);
+        setVendorName(fetchedProduct?.vendor?.name || 'Unknown Vendor');
+        setPickupPinCode(fetchedProduct?.vendor?.pickup_pin_code || '');
         setSelectVarient(fetchedProduct?.variants[0]?.attributes[0]);
         setImageToDisplay(fetchedProduct?.variants[0].images);
       } else {
@@ -98,8 +140,7 @@ const ProductDetailsScreen = ({navigation, route}) => {
       console.error('Failed to fetch product details:', e);
       if (e.response) {
         setError(
-          `Server error: ${e.response.status} - ${
-            e.response.data?.message || 'Unknown error'
+          `Server error: ${e.response.status} - ${e.response.data?.message || 'Unknown error'
           }`,
         );
       } else if (e.request) {
@@ -121,7 +162,7 @@ const ProductDetailsScreen = ({navigation, route}) => {
   // Effect to calculate and set review statistics when productData changes
   useEffect(() => {
     if (productData && productData.ProductReview) {
-      const {averageRating, totalReviews, starDistribution} =
+      const { averageRating, totalReviews, starDistribution } =
         calculateReviewStats(productData.ProductReview);
       setAverageRating(averageRating);
       setTotalReviewsCount(totalReviews);
@@ -130,7 +171,7 @@ const ProductDetailsScreen = ({navigation, route}) => {
       // Reset if no reviews or productData
       setAverageRating('0.0');
       setTotalReviewsCount(0);
-      setStarDistribution({5: 0, 4: 0, 3: 0, 2: 0, 1: 0});
+      setStarDistribution({ 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 });
     }
   }, [productData]);
 
@@ -162,6 +203,9 @@ const ProductDetailsScreen = ({navigation, route}) => {
           Alert.alert('Success', 'Product added to cart!', [
             {
               text: 'OK',
+              onPress: () => {
+                navigation.navigate('CheckoutProduct'); // Ab yaha navigate karega
+              },
             },
           ]);
         }
@@ -177,6 +221,9 @@ const ProductDetailsScreen = ({navigation, route}) => {
 
   // Function to check product availability
   const checkAvailability = async () => {
+    console.log("Pickup Pin Code:", pickupPinCode);
+    console.log("Delivery Pin Code:", pincode);
+
     if (!pincode) {
       Alert.alert('Error', 'Please enter a pincode');
       return;
@@ -185,11 +232,11 @@ const ProductDetailsScreen = ({navigation, route}) => {
     setCheckingAvailability(true);
     try {
       // Simulate API call with timeout
-       const response = await axiosInstance.post('/web/check-delivery-availability', {
-        pickup_postcode:"110076",
-        delivery_postcode:pincode
+      const response = await axiosInstance.post('web/check-delivery-availability', {
+        pickup_postcode: pickupPinCode,
+        delivery_postcode: pincode
       });
-      console.log("Responce of Check availability:::",response)
+      console.log("Responce of Check availability:::", response)
       setTimeout(() => {
         // Mock response - in real app, replace with actual API call
         if (response.data?.success === true) {
@@ -197,13 +244,13 @@ const ProductDetailsScreen = ({navigation, route}) => {
             available: true,
             message: `Delivery available to ${pincode}`,
             deliveryDate: 'Within 3-5 business days',
-            pickupLocation: '273411'
+            pickupLocation: pickupPinCode
           });
         } else {
           setAvailabilityStatus({
             available: false,
             message: 'Delivery not available to this pincode',
-            pickupLocation: '273411'
+            pickupLocation: pickupPinCode
           });
         }
         setCheckingAvailability(false);
@@ -231,12 +278,39 @@ const ProductDetailsScreen = ({navigation, route}) => {
     return <View style={styles.starsContainer}>{stars}</View>;
   };
 
-  const renderReviewCard = ({item}) => {
+  const renderReviewCard = ({ item }) => {
     const reviewDate = new Date(item.createdAt).toLocaleDateString('en-US', {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
     });
+
+
+
+// wishlist
+
+
+//     const handleToggleWishlist = async () => {
+//   try {
+//     const response = await axiosInstance.post('/web/add-to-wishlist', {
+//       productId: product.id,
+//     });
+
+//     if (response.data.success) {
+//       setIsWishlisted(prev => !prev);
+//       Alert.alert(
+//         'Success',
+//         `Product ${isWishlisted ? 'removed from' : 'added to'} wishlist!`
+//       );
+//     } else {
+//       Alert.alert('Error', response.data.message || 'Failed to update wishlist.');
+//     }
+//   } catch (error) {
+//     console.error('Error toggling wishlist:', error);
+//     Alert.alert('Error', 'Could not update wishlist. Please try again.');
+//   }
+// };
+
     return (
       <View style={styles.reviewCard}>
         <View style={styles.reviewHeader}>
@@ -244,13 +318,13 @@ const ProductDetailsScreen = ({navigation, route}) => {
             source={require('../../assets/images/user1.png')}
             style={styles.reviewAvatar}
           /> */}
-      
-                <Feather
-                      size={30}
-                      name="user"
-                      color="black"
-                      style={{right: 3, bottom: 1}}
-                    />
+
+          <Feather
+            size={30}
+            name="user"
+            color="black"
+            style={{ right: 3, bottom: 1 }}
+          />
           <View style={styles.reviewInfo}>
             <Text style={styles.reviewerName}>
               {item.user.name || 'Anonymous'}
@@ -281,14 +355,14 @@ const ProductDetailsScreen = ({navigation, route}) => {
     );
   };
 
-  const renderSimilarProductCard = ({item}) => (
+  const renderSimilarProductCard = ({ item }) => (
     <TouchableOpacity
       onPress={() => {
-        navigation.navigate('ProductDetails', {productSlug: item?.slug});
+        navigation.navigate('ProductDetails', { productSlug: item?.slug });
       }}
       style={styles.similarProductCard}>
       <Image
-        source={{uri: `https://shopinger.co.in${item.image}`}}
+        source={{ uri: `https://shopinger.co.in${item.image}` }}
         style={styles.similarProductImage}
       />
       <Text numberOfLines={1} style={styles.similarProductDescription}>
@@ -305,7 +379,7 @@ const ProductDetailsScreen = ({navigation, route}) => {
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#ff6600" />
-          <Text style={{marginTop: 10}}>Loading product details...</Text>
+          <Text style={{ marginTop: 10 }}>Loading product details...</Text>
         </View>
       </SafeAreaView>
     );
@@ -357,6 +431,16 @@ const ProductDetailsScreen = ({navigation, route}) => {
 
   const price = selectedVariant ? selectedVariant.price : 'N/A';
   const sellingPrice = selectedVariant ? selectedVariant.sellingprice : 'N/A';
+  console.log("Price Varient:::",selectedAttributes?.price,selectedAttributes?.sellingprice)
+  // selectedAttributes?.sellingprice
+  function calculateDiscountPercentage(price, sellingPrice) {
+  if (price <= 0) {
+    return 0; // avoid division by zero
+  }
+  let discount = price - sellingPrice;
+  let percentage = (discount / price) * 100;
+  return percentage.toFixed(2); // return with 2 decimal places
+}
 
   let discountPercentage = '0% Off';
   if (
@@ -375,10 +459,14 @@ const ProductDetailsScreen = ({navigation, route}) => {
   }
 
   const cleanDescription = productData.description
+ 
     ? productData.description.replace(/\\r\\n/g, '\n').trim()
     : 'No description available.';
 
+    console.log("Clean Discription:::",cleanDescription)
+
   const stripHtmlTags = html => {
+    console.log("Discription Data:::",html)
     return html
       .replace(/<br\s*\/?>/gi, '\n')
       .replace(/<\/p>|<\/li>|<\/h3>/gi, '\n')
@@ -387,6 +475,56 @@ const ProductDetailsScreen = ({navigation, route}) => {
       .replace(/&nbsp;/g, ' ')
       .replace(/&amp;/g, '&');
   };
+
+   const htmlContentStyle = {
+    body: {
+      fontSize: 14,
+      color: '#555',
+      lineHeight: 20,
+      width:"100%"
+    },
+    h3: {
+      fontSize: 18,
+      fontWeight: 'bold',
+      color: '#333',
+      marginTop: 15,
+      marginBottom: 10,
+    },
+    table: {
+      borderWidth: 1,
+      borderColor: '#ddd',
+      borderRadius: 5,
+      marginVertical: 10,
+      width: '100%',
+    },
+    th: {
+      backgroundColor: '#f5f5f5',
+      padding: 8,
+      fontWeight: 'bold',
+      width:"40%",
+      borderBottomWidth: 1,
+      borderBottomColor: '#ddd',
+    },
+    td: {
+      padding: 8,
+      width:"60%",
+      borderBottomWidth: 1,
+      borderBottomColor: '#eee',
+    },
+    tr: {
+      flexDirection: 'row',
+      width:"84%"
+    },
+    p: {
+      marginBottom: 10,
+      // width:"50%"
+    },
+    li: {
+      // marginBottom: 5,
+      // width:"90%"
+    },
+  };
+
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -413,6 +551,36 @@ const ProductDetailsScreen = ({navigation, route}) => {
               }}
             />
           </TouchableOpacity>
+
+          {/* Wishlist Heart Button */}
+
+           {/* ❤️ Heart icon overlay */}
+  <TouchableOpacity
+    style={styles.wishlistButton}
+    onPress={handleToggleWishlist}>
+    <Heart
+      name={isWishlisted ? 'heart' : 'heart-alt'}
+      size={20}
+      color={isWishlisted ? 'red' : '#888'}
+    />
+  </TouchableOpacity>
+  {/* <TouchableOpacity
+    onPress={handleToggleWishlist}
+    style={{
+      position: 'absolute',
+      top: 10,
+      right: 10,
+      zIndex: 2,
+      backgroundColor: 'white',
+      borderRadius: 20,
+      padding: 6,
+    }}>
+    <Heart
+      name={isWishlisted ? 'heart' : 'heart-alt'}
+      size={22}
+      color={isWishlisted ? 'red' : 'gray'}
+    />
+  </TouchableOpacity> */}
           <ScrollView
             horizontal
             pagingEnabled
@@ -422,7 +590,7 @@ const ProductDetailsScreen = ({navigation, route}) => {
             {imageToDispaly.map((img, index) => (
               <Image
                 key={index}
-                source={{uri: `https://shopinger.co.in/${img}`}}
+                source={{ uri: `https://shopinger.co.in/${img}` }}
                 style={styles.carouselImage}
               />
             ))}
@@ -444,7 +612,7 @@ const ProductDetailsScreen = ({navigation, route}) => {
         <View style={styles.detailsSection}>
           {/* Color Selection */}
           {productData?.variants.length > 0 && (
-            <View style={{marginBottom: 10}}>
+            <View style={{ marginBottom: 10 }}>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -456,14 +624,14 @@ const ProductDetailsScreen = ({navigation, route}) => {
                       style={[
                         styles.colorButton,
                         selectedAttributes.sku === color?.sku &&
-                          styles.selectedColorButton,
+                        styles.selectedColorButton,
                       ]}
                       onPress={() => handleAttributeSelection('sku', color)}>
                       <Text
                         style={[
                           styles.colorButtonText,
                           selectedAttributes.sku === color?.sku &&
-                            styles.selectedColorButtonText,
+                          styles.selectedColorButtonText,
                         ]}>
                         {color?.sku}
                       </Text>
@@ -487,14 +655,14 @@ const ProductDetailsScreen = ({navigation, route}) => {
                     style={[
                       styles.sizeButton,
                       selectVarient?.value === size?.value &&
-                        styles.selectedSizeButton,
+                      styles.selectedSizeButton,
                     ]}
                     onPress={() => handleVarientSelection('size', size)}>
                     <Text
                       style={[
                         styles.sizeButtonText,
                         selectVarient?.value === size?.value &&
-                          styles.selectedSizeButtonText,
+                        styles.selectedSizeButtonText,
                       ]}>
                       {`${size?.key}:${size?.value}`}
                     </Text>
@@ -512,7 +680,7 @@ const ProductDetailsScreen = ({navigation, route}) => {
             <Text style={styles.discountedPrice}>
               ₹{selectedAttributes?.sellingprice}
             </Text>
-            <Text style={styles.discountPercentage}>{discountPercentage}</Text>
+            <Text style={styles.discountPercentage}>{calculateDiscountPercentage(selectedAttributes?.price,selectedAttributes?.sellingprice)}% Off</Text>
           </View>
           <View style={styles.ratingRow}>
             <Image
@@ -525,10 +693,52 @@ const ProductDetailsScreen = ({navigation, route}) => {
             <Text style={styles.productReviewCount}>({totalReviewsCount})</Text>
           </View>
 
-          <Text style={styles.sectionHeading}>Product details</Text>
-          <Text style={styles.productDescriptionText}>
+          <Text style={styles.sectionHeading}>Product Details</Text>
+           
+             {/* <RenderHtml
+        contentWidth={width}
+        source={{ html: cleanDescription}}
+      /> */}
+
+          <View style={styles.htmlContainer}>
+            <RenderHtml
+              contentWidth={width - 30}
+              source={{ html: productData.description || 'No description available' }}
+              tagsStyles={htmlContentStyle}
+              baseStyle={styles.htmlBaseStyle}
+              enableExperimentalMarginCollapsing={true}
+              systemFonts={['System']}
+            />
+          </View>
+           {/* <HTMLView
+        value={cleanDescription}
+      /> */}
+          {/* <Text style={styles.productDescriptionText}>
             {stripHtmlTags(cleanDescription)}
-          </Text>
+          </Text> */}
+
+          {/* Vendor Detail Section */}
+          <View style={styles.vendorSection}>
+            <Text style={styles.vendorHeading}>Vendor Detail</Text>
+            <View style={styles.vendorInfoRow}>
+              <Text style={styles.vendorLabel}>Vendor</Text>
+              <Text style={styles.vendorValue}>{vendorName}</Text>
+            </View>
+
+            {/* Contact Info & Legal Disclaimer */}
+            <View style={styles.contactSection}>
+              <Text style={styles.contactTitle}>Contact Information:</Text>
+              <Text style={styles.contactText}>
+                Shopinger International Private Limited{'\n'}
+                Bharvaliya Bujurg, Near Maurya Complex, Taramandal, Gorakhpur, UP – 273015, India{'\n'}
+                +91 94157 61434{'\n'}
+                support@shopinger.co.in
+              </Text>
+              <Text style={styles.disclaimerTitle}>Legal Disclaimer:</Text>
+              <Text style={styles.disclaimerText}>Images are indicative. Please check product packaging for details on manufacturing, expiry, usage, storage, and conditions. Information is seller-provided. Keep out of children’s reach.</Text>
+            </View>
+          </View> {/* <-- Close vendorSection here */}
+
 
           {/* Delivery Options Section */}
           <View style={styles.deliveryOptionsSection}>
@@ -536,7 +746,7 @@ const ProductDetailsScreen = ({navigation, route}) => {
             <Text style={styles.deliveryOptionsSubheading}>
               Check if this item can be delivered to your location
             </Text>
-            
+
             <View style={styles.pincodeInputContainer}>
               <TextInput
                 style={styles.pincodeInput}
@@ -560,7 +770,7 @@ const ProductDetailsScreen = ({navigation, route}) => {
                 )}
               </TouchableOpacity>
             </View>
-            
+
             {availabilityStatus && (
               <View style={styles.availabilityResult}>
                 {availabilityStatus.available ? (
@@ -591,7 +801,7 @@ const ProductDetailsScreen = ({navigation, route}) => {
                     </View>
                   </View>
                 )}
-                
+
                 {availabilityStatus.pickupLocation && (
                   <View style={styles.pickupInfo}>
                     <Text style={styles.pickupText}>
@@ -664,7 +874,7 @@ const ProductDetailsScreen = ({navigation, route}) => {
                     <View
                       style={[
                         styles.progressBarFill,
-                        {width: `${percentage}%`},
+                        { width: `${percentage}%` },
                       ]}
                     />
                   </View>
@@ -713,7 +923,7 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: '#fff',
-    paddingTop:20
+    paddingTop: 20
 
   },
   loadingContainer: {
@@ -806,6 +1016,21 @@ const styles = StyleSheet.create({
   selectedSizeButtonText: {
     color: '#ff6600',
   },
+  wishlistButton: {
+   position: 'absolute',
+  top: 10,
+  right: 10,
+  zIndex: 10,   // always above images
+  backgroundColor: '#fff',
+  borderRadius: 20,
+  padding: 6,
+  elevation: 5, // Android shadow
+  shadowColor: '#000', // iOS shadow
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.25,
+  shadowRadius: 3.5
+},
+
   colorButton: {
     borderWidth: 1,
     borderColor: '#eee',
@@ -889,7 +1114,7 @@ const styles = StyleSheet.create({
   },
   productDescriptionText: {
     fontSize: 14,
-    
+
     color: '#555',
     lineHeight: 20,
   },
@@ -1162,11 +1387,11 @@ const styles = StyleSheet.create({
     color: '#333',
     marginHorizontal: 15,
     marginBottom: 15,
-   
+
   },
   similarProductsList: {
     paddingHorizontal: 15,
-    paddingBottom:10
+    paddingBottom: 10
   },
   similarProductCard: {
     width: width * 0.4,
@@ -1175,11 +1400,11 @@ const styles = StyleSheet.create({
     padding: 10,
     marginRight: 15,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 1},
+    shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 3,
     elevation: 2,
-    
+
   },
   similarProductImage: {
     width: '100%',
@@ -1252,6 +1477,82 @@ const styles = StyleSheet.create({
     color: '#777',
     marginTop: 20,
     marginBottom: 20,
+  },
+  vendorSection: {
+    marginTop: 16,
+    marginHorizontal: 12,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#ECECEC',
+    // soft shadow
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  vendorHeading: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#111827', // near-black
+    marginBottom: 10,
+  },
+  vendorInfoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F1F1',
+    marginBottom: 8,
+  },
+  vendorLabel: {
+    fontSize: 14,
+    color: '#6B7280', // gray-500
+  },
+  vendorValue: {
+    fontSize: 14,
+    color: '#111827',
+    fontWeight: '600',
+  },
+
+  // --- Contact / Disclaimer ---
+  contactSection: {
+    paddingTop: 6,
+  },
+  contactTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#111827',
+    marginTop: 6,
+    marginBottom: 4,
+  },
+  contactText: {
+    fontSize: 13,
+    lineHeight: 20,
+    color: '#374151', // gray-700
+  },
+  disclaimerTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#111827',
+    marginTop: 10,
+    marginBottom: 4,
+  },
+  disclaimerText: {
+    fontSize: 13,
+    lineHeight: 20,
+    color: '#6B7280', // gray-500
+  },
+    htmlContainer: {
+    paddingHorizontal: 5,
+  },
+  htmlBaseStyle: {
+    fontSize: 14,
+    color: '#555',
+    lineHeight: 20,
   },
 });
 export default ProductDetailsScreen; 

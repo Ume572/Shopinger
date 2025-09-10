@@ -1682,7 +1682,7 @@ import moment from 'moment';
 
 const {width} = Dimensions.get('window');
 
-const ShoppingBag = ({navigation}) => {
+const MyOrders = ({navigation}) => {
   const isFocused = useIsFocused();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -1816,7 +1816,7 @@ const ShoppingBag = ({navigation}) => {
             </TouchableOpacity>
             
             {/* Add Review Button - Show Only if Confirmed */}
-            {item.orderItemStatus === 'CONFIRMED' || item.orderItemStatus === 'DELIVERED' && (
+            { item.orderItemStatus === 'DELIVERED' && (
 
             <TouchableOpacity
               style={styles.addReviewButton}
@@ -1984,7 +1984,7 @@ const ShoppingBag = ({navigation}) => {
               style={styles.backArrowIcon}
             />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Shopping Bag</Text>
+          <Text style={styles.headerTitle}>My Orders</Text>
           <View style={{width: 24}} />
         </View>
         <FlatList // Keep FlatList even for empty state to allow pull-to-refresh
@@ -1993,7 +1993,7 @@ const ShoppingBag = ({navigation}) => {
           ListEmptyComponent={
             <View style={styles.emptyBagContainer}>
               <Text style={styles.emptyBagText}>
-                Your shopping bag is empty.
+                Your My Orders is empty.
               </Text>
               <TouchableOpacity
                 style={styles.retryButton}
@@ -2350,4 +2350,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ShoppingBag;
+export default MyOrders;

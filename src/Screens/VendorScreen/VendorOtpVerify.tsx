@@ -187,7 +187,7 @@ const VendorOtpVerify = ({navigation, route}) => {
       </Text> */}
 
       {/* OTP Input Field */}
-      <View style={styles.inputContainer}>
+      {/* <View style={styles.inputContainer}>
         <Icon name="hash" size={20} color="#888" style={styles.inputIcon} />
         <TextInput
           style={styles.input}
@@ -199,7 +199,20 @@ const VendorOtpVerify = ({navigation, route}) => {
           maxLength={4} // Assuming a 4-digit OTP
           editable={!loadingVerify}
         />
-      </View>
+      </View> */}
+       <View style={styles.inputContainer}>
+                <Icon name="lock" size={20} color="#888" style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter OTP"
+                  placeholderTextColor="#999"
+                  keyboardType="numeric"
+                  maxLength={4}
+                  value={otp}
+                  onChangeText={setOtp}
+                  editable={!loadingVerify}
+                />
+              </View>
 
       <TouchableOpacity
         style={styles.createAccountButton} // Reusing button style
@@ -280,7 +293,7 @@ const styles = StyleSheet.create({
     height: 50,
     color: '#333',
     fontSize: 16,
-    textAlign: 'center', // Center OTP text
+    // textAlign: 'center', // Center OTP text
     letterSpacing: 5, // Add some spacing for OTP digits
   },
   createAccountButton: {

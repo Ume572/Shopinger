@@ -7,19 +7,21 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
-  ActivityIndicator, 
+  ActivityIndicator,
 } from 'react-native';
 
 import Icon from 'react-native-vector-icons/Feather';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import axiosInstance from '../../utils/AxiosInstance'; 
+import axiosInstance from '../../utils/AxiosInstance';
 import { useNavigation } from '@react-navigation/native';
 import { storeUserData } from '../../utils/tokenStorage';
+import axios from 'axios';
 
 const { width } = Dimensions.get('window');
 
 const LoginVendorScreen = () => {
   const navigation = useNavigation();
+
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [showOtpInput, setShowOtpInput] = useState(false);
@@ -39,7 +41,7 @@ const LoginVendorScreen = () => {
       const formData = new URLSearchParams();
       formData.append('mobile', phone);
 
-      const res = await axiosInstance.post( 
+      const res = await axiosInstance.post(
         '/public/vendor-login-mobile-otp',
         formData.toString(),
         { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
@@ -60,80 +62,83 @@ const LoginVendorScreen = () => {
   };
 
   // Verify OTP API
-//   const handleVerifyOtp = async () => {
-//     if (!otp || otp.length !== 4) {
-//       setMessage({ type: 'error', text: 'Enter valid 4-digit OTP' });
-//       return;
-//     }
-//     setLoading(true);
-//     setMessage(null);
+  //   const handleVerifyOtp = async () => {
+  //     if (!otp || otp.length !== 4) {
+  //       setMessage({ type: 'error', text: 'Enter valid 4-digit OTP' });
+  //       return;
+  //     }
+  //     setLoading(true);
+  //     setMessage(null);
 
-//     try {
-//       const formData = new URLSearchParams();
-//       formData.append('phone', phone);
-//       formData.append('otp', otp);
-
-      
-//     console.log('Verifying OTP:', phone, otp);
-//     console.log('FormData:', formData.toString());
+  //     try {
+  //       const formData = new URLSearchParams();
+  //       formData.append('phone', phone);
+  //       formData.append('otp', otp);
 
 
-//       const res = await axiosInstance.post(
-//         '/public/vendor-verify-mobile-otp',
-//         formData.toString(),
-//         { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
-//       );
+  //     console.log('Verifying OTP:', phone, otp);
+  //     console.log('FormData:', formData.toString());
 
-//     if (res.data.success) {
-//       // console.log("Verify OTP Response:", res.data);
 
-//       const token = res.data.token; // check API response key for token
+  //       const res = await axiosInstance.post(
+  //         '/public/vendor-verify-mobile-otp',
+  //         formData.toString(),
+  //         { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+  //       );
 
-//       //  Token AsyncStorage me save karo
-//       if (token) {
-//         // await AsyncStorage.setItem('authToken', token);
-//                 await storeUserData({ mobile: phone, token: token });
-//         axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-//       }
+  //     if (res.data.success) {
+  //       // console.log("Verify OTP Response:", res.data);
 
-//       await AsyncStorage.setItem('isGuest', 'false');
-//       navigation.reset({ index: 0, routes: [{ name: 'GetStarted' }] });
-//     } else {
-//       setMessage({ type: 'error', text: res.data.message || 'Invalid OTP' });
-//     }
-//   } catch (err) {
-//     console.log(err);
-//     setMessage({ type: 'error', text: 'Something went wrong!' });
-//   } finally {
-//     setLoading(false);
-//   }
-// };
+  //       const token = res.data.token; // check API response key for token
+
+  //       //  Token AsyncStorage me save karo
+  //       if (token) {
+  //         // await AsyncStorage.setItem('authToken', token);
+  //                 await storeUserData({ mobile: phone, token: token });
+  //         axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  //       }
+
+  //       await AsyncStorage.setItem('isGuest', 'false');
+  //       navigation.reset({ index: 0, routes: [{ name: 'GetStarted' }] });
+  //     } else {
+  //       setMessage({ type: 'error', text: res.data.message || 'Invalid OTP' });
+  //     }
+  //   } catch (err) {
+  //     console.log(err);
+  //     setMessage({ type: 'error', text: 'Something went wrong!' });
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   const handleVerifyOtp = async () => {
-  if (!otp || otp.length !== 4) {
-    setMessage({ type: 'error', text: 'Enter valid 4-digit OTP' });
-    return;
-  }
+    if (!otp || otp.length !== 4) {
+      setMessage({ type: 'error', text: 'Enter valid 4-digit OTP' });
+      return;
+    }
 
-  setLoading(true);
-  setMessage(null);
+    setLoading(true);
+    setMessage(null);
 
-  try {
-    const formData = new URLSearchParams();
-    formData.append('phone', phone);
-    formData.append('otp', otp);
+    try {
+      const formData = new URLSearchParams();
+      formData.append('phone', phone);
+      formData.append('otp', otp);
 
-    const res = await axiosInstance.post(
-      '/public/vendor-verify-mobile-otp',
-      formData.toString(),
-      { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
-    );
+      const res = await axiosInstance.post(
+        'public/vendor-verify-mobile-otp',
+        formData.toString(),
+        { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+      );
+      console.log('====================================');
+      console.log(res, 'otp');
+      console.log('====================================');
 
-   if (res.data.success) {
+      if (res.data.success) {
         await AsyncStorage.setItem('isGuest', 'false');
-        console.log("vendor url::::::",res.data)
+        console.log("vendor url::::::", res.data)
 
-         const {token, user} = res.data;
+        const { token, user } = res.data;
         const userEmail = user.email;
         const userId = user.id;
         const userRole = user.role;
@@ -155,8 +160,8 @@ const LoginVendorScreen = () => {
           index: 0,
           routes: [{ name: 'MainTabsVendor' }],
         });
-      
-   } else {
+
+      } else {
         setMessage({ type: 'error', text: res.data.message || 'Invalid OTP' });
       }
     } catch (err) {
@@ -201,20 +206,20 @@ const LoginVendorScreen = () => {
 
 
       {!showOtpInput && (
-  <View style={styles.inputContainer}>
-    <Icon name="phone" size={20} color="#888" style={styles.inputIcon} />
-    <TextInput
-      style={styles.input}
-      placeholder="Enter Mobile Number"
-      placeholderTextColor="#999"
-      keyboardType="numeric"
-      maxLength={10}
-      value={phone}
-      onChangeText={setPhone}
-      editable={!loading}
-    />
-  </View>
-)}
+        <View style={styles.inputContainer}>
+          <Icon name="phone" size={20} color="#888" style={styles.inputIcon} />
+          <TextInput
+            style={styles.input}
+            placeholder="Enter Mobile Number"
+            placeholderTextColor="#999"
+            keyboardType="numeric"
+            maxLength={10}
+            value={phone}
+            onChangeText={setPhone}
+            editable={!loading}
+          />
+        </View>
+      )}
 
 
       {/* OTP Input - only after Send OTP */}
@@ -235,7 +240,7 @@ const LoginVendorScreen = () => {
       )}
 
       {/* Send OTP / Verify OTP Button */}
-      
+
       {!showOtpInput ? (
         <TouchableOpacity
           style={styles.button}
@@ -260,7 +265,7 @@ const LoginVendorScreen = () => {
           </Text>
         </View>
       )}
-{/* 
+      {/* 
       {/* Skip Button */}
       {/* <TouchableOpacity style={styles.skipButton} onPress={handleSkip}>
         <Text style={styles.skipButtonText}>Skip</Text>
@@ -269,7 +274,7 @@ const LoginVendorScreen = () => {
       {/* Sign Up Link */}
       <View style={styles.createAccountContainer}>
         <Text style={styles.createAccountText}>Create an account </Text>
-        <TouchableOpacity onPress={() => navigation.navigate('CreateAccountScreen')}>
+        <TouchableOpacity onPress={() => navigation.navigate('CreatVendorAccountScreen')}>
           <Text style={styles.signUpText}>Sign Up</Text>
         </TouchableOpacity>
       </View>

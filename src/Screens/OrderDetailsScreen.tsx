@@ -297,7 +297,7 @@ const OrderDetailsScreen = ({navigation, route}) => {
 // };
    <View style={popupStyles.mainContainer}>
       {/* Mode On Button left side */}
-      <View style={{ alignSelf: "flex-start", marginLeft: 8 }}>
+      <View style={{ alignSelf: "flex-start", marginLeft: 8, marginBottom:-21 }}>
         <TouchableOpacity style={popupStyles.openButton} onPress={togglePopup}>
           <Text style={popupStyles.openButtonText}>Tracking</Text>
         </TouchableOpacity>
@@ -501,9 +501,10 @@ const OrderDetailsScreen = ({navigation, route}) => {
           onPress={() => {
             createPDF(products); // Pass the entire products object for full context
           }}
-          style={{
+           style={{
             alignSelf: 'flex-end',
-          }}>
+          }} 
+          >
           <Image
             source={require('../../assets/images/DownloadIcone.png')}
             style={{
@@ -1575,20 +1576,22 @@ const popupStyles = StyleSheet.create({
     alignItems: "center",
     marginTop: 20,
     
+    
 
   },
   openButton: {
     backgroundColor: "#4CAF50",
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 12,
+    paddingVertical: 4,
+    paddingHorizontal: 6,
+    borderRadius: 6,
     elevation: 3,
+    
     
   },
   openButtonText: {
     color: "#fff",
-    fontSize: 16,
-    fontWeight: "bold",
+    fontSize: 12,
+    // fontWeight: "bold",
   },
   overlay: {
     flex: 1,
@@ -1644,7 +1647,7 @@ const popupStyles = StyleSheet.create({
   line: {
     position: "absolute",
     top: -25,
-    left: 55,
+    left: 58.4,
     width: 2,
     height: 25,
   },

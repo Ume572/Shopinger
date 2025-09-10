@@ -12,6 +12,7 @@ import axiosInstance from '../../utils/AxiosInstance';
 
 const SupplierDetails = ({ navigation, route }) => {
   const { GstDetails, pickupAddress, bankDetail } = route.params;
+  console.log('GstDetails in SupplierDetails:', GstDetails);
 
   const [businessName, setBusinessName] = useState('');
   const [supplierName, setSupplierName] = useState('');
@@ -47,11 +48,13 @@ const SupplierDetails = ({ navigation, route }) => {
       requestBody.append('state', pickupAddress?.state);
       requestBody.append('country', pickupAddress?.country);
       requestBody.append('pin_code', pickupAddress?.pinCode);
-      requestBody.append('gst_no', GstDetails?.GSTINNUmber);
+      requestBody.append('gst_no', GstDetails?.GSTINNumber);
       requestBody.append('eid_no', GstDetails?.EidNumber);
       requestBody.append('bank_name', bankDetail?.bankName);
       requestBody.append('bank_account_no', bankDetail?.accountNumber);
       requestBody.append('bank_ifsc', bankDetail?.ifscCode);
+
+      console.log("requestBody",requestBody.toString())
 
       const response = await axiosInstance.post(
         '/vendor/vendor-details',

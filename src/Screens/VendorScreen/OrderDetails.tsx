@@ -319,6 +319,8 @@ const handleDownloadPress = async (shipment) => {
   }
 }
 
+console.log("Order Details:::",order?.shipments?.length)
+
 
 
   if (loading) {
@@ -613,7 +615,7 @@ const handleDownloadPress = async (shipment) => {
       </View>
 
       {/* Shipping Section */}
-      {order?.shipments?.lenght===0 &&<View style={styles.itemsCard}>
+      {order?.shipments?.length==0 &&<View style={styles.itemsCard}>
         <Text style={styles.sectionTitle}>Shipping</Text>
         <TouchableOpacity 
           onPress={() => {

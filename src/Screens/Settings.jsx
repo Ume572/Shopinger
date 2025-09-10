@@ -1335,13 +1335,13 @@ import {
   Modal,
   Platform, // Import Platform for OS-specific date picker behavior
 } from 'react-native';
-import React, {useState, useEffect, useCallback, useRef} from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   removeUserData,
   getUserData,
   storeUserData,
 } from '../utils/tokenStorage'; // Import storeUserData
-import {useNavigation, useFocusEffect} from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import axiosInstance from '../utils/AxiosInstance';
 import Feather from 'react-native-vector-icons/Feather';
 import DateTimePicker from '@react-native-community/datetimepicker'; // Import DateTimePicker
@@ -1380,7 +1380,7 @@ export default function Settings() {
         if (isMounted.current) {
           // Use name, email, phone, and dob from userData if available
           setUserName(userData.name || userData.email?.split('@')[0] || 'User');
-          setUserEmail(userData.email || 'user@example.com');
+          setUserEmail(userData.email || '');
           setUserPhone(userData.phone || '');
           // Parse DOB string from API to a Date object
           if (userData.dob) {
@@ -1438,7 +1438,7 @@ export default function Settings() {
     console.log('User logged out. Navigating to Login.');
     navigation.reset({
       index: 0,
-      routes: [{name: 'LoginScreen'}],
+      routes: [{ name: 'LoginScreen' }],
     });
   };
 
@@ -1457,11 +1457,14 @@ export default function Settings() {
       const formData = new URLSearchParams();
       formData.append('name', userName);
       formData.append('phone', userPhone);
+      formData.append('email', userEmail)
       // Format DOB to 'YYYY-MM-DD' if available
       if (userDob) {
         const formattedDob = userDob.toISOString().split('T')[0]; // YYYY-MM-DD
         formData.append('dob', formattedDob);
       }
+
+      // console.log("")++++++++++++++++++
 
       const response = await axiosInstance.put(
         '/web/update-details',
@@ -1472,6 +1475,9 @@ export default function Settings() {
           },
         },
       );
+      console.log('====================================');
+      console.log(response, 'dddddddddddddd');
+      console.log('====================================');
 
       if (isMounted.current) {
         if (response.data && response.data.success) {
@@ -1485,7 +1491,8 @@ export default function Settings() {
           await storeUserData({
             ...existingUserData, // Keep existing token, email, userId, role
             name: userName,
-            phone: userPhone,
+            phone: userPhone, 
+            email:userEmail,
             dob: userDob ? userDob.toISOString().split('T')[0] : null, // Store as YYYY-MM-DD string
           });
 
@@ -1495,7 +1502,7 @@ export default function Settings() {
           Alert.alert(
             'Error',
             response.data.message ||
-              'Failed to update profile. Please try again.',
+            'Failed to update profile. Please try again.',
           );
           setProfileError(response.data.message || 'Failed to update profile.');
         }
@@ -1528,7 +1535,7 @@ export default function Settings() {
     if (screenName === 'Profile') {
       setShowProfileEditForm(true);
     } else if (screenName === 'MyOrders') {
-      navigation.navigate('ShoppingBag');
+      navigation.navigate('MyOrders');
     } else if (screenName === 'Addresses') {
       navigation.navigate('AllAddresses');
     } else if (screenName === 'Wishlist') {
@@ -1603,7 +1610,7 @@ export default function Settings() {
                 }}
               />
             </TouchableOpacity>
-            <Text style={[styles.headerTitle, {marginBottom: 0}]}>
+            <Text style={[styles.headerTitle, { marginBottom: 0 }]}>
               Edit Profile
             </Text>
           </View>
@@ -1624,10 +1631,10 @@ export default function Settings() {
           <View style={styles.formGroup}>
             <Text style={styles.label}>Email</Text>
             <TextInput
-              style={[styles.input, styles.readOnlyInput]} // Apply read-only style
+              style={styles.input} // Apply read-only style
               value={userEmail}
-              editable={false} // Make it read-only
-              placeholder="user@example.com"
+              onChangeText={setUserEmail}
+              // editable={true} // Make it read-only
               placeholderTextColor="#999"
             />
           </View>
@@ -1703,10 +1710,10 @@ export default function Settings() {
         <Text style={styles.headerTitle}>Profile</Text>
 
         <View style={styles.profileCard}>
-           <Image
-        source={require('../../assets/Profile1.png')} 
-        style={styles.profileImage}
-      />
+          <Image
+            source={require('../../assets/Profile1.png')}
+            style={styles.profileImage}
+          />
 
           <View style={styles.profileInfo}>
             <Text style={styles.profileName}>{userName}</Text>
@@ -1730,7 +1737,7 @@ export default function Settings() {
               size={26}
               name="user"
               color="black"
-              style={{right: 7, bottom: 1}}
+              style={{ right: 7, bottom: 1 }}
             />
             <Text style={styles.menuItemText}>Profile</Text>
           </TouchableOpacity>
@@ -1744,7 +1751,7 @@ export default function Settings() {
               size={26}
               name="shopping-bag"
               color="black"
-              style={{right: 7, bottom: 1}}
+              style={{ right: 7, bottom: 1 }}
             />
             <Text style={styles.menuItemText}>My Orders</Text>
           </TouchableOpacity>
@@ -1758,21 +1765,35 @@ export default function Settings() {
               size={26}
               name="plus"
               color="black"
-              style={{right: 7, bottom: 1}}
+              style={{ right: 7, bottom: 1 }}
             />
             <Text style={styles.menuItemText}>Addresses</Text>
           </TouchableOpacity>
+
           <View style={styles.separator} />
           <TouchableOpacity
-            style={{...styles.menuItem, left: 3}}
+            style={{ ...styles.menuItem, left: 3 }}
             onPress={() => navigation.navigate('Wishlist')}>
             <Feather
               size={26}
               name="heart"
               color="black"
-              style={{right: 10, bottom: 1}}
+              style={{ right: 10, bottom: 1 }}
             />
             <Text style={styles.menuItemText}>Wishlist</Text>
+          </TouchableOpacity>
+
+          <View style={styles.separator} />
+          <TouchableOpacity
+            style={{ ...styles.menuItem, left: 3 }}
+            onPress={() => navigation.navigate('ContactInformation')}>
+            <Feather
+              name="help-circle"
+              size={26}
+              color="black"
+              style={{ right: 10, bottom: 1 }}
+            />
+            <Text style={styles.menuItemText}>Contact Us</Text>
           </TouchableOpacity>
         </View>
 
@@ -1782,7 +1803,7 @@ export default function Settings() {
               size={26}
               name="log-out"
               color="black"
-              style={{right: 10, bottom: 1}}
+              style={{ right: 10, bottom: 1 }}
             />
             <Text style={styles.logoutButtonText}>Logout</Text>
           </TouchableOpacity>
@@ -1841,7 +1862,7 @@ const styles = StyleSheet.create({
     padding: 15,
     marginBottom: 20,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
@@ -1863,14 +1884,15 @@ const styles = StyleSheet.create({
   },
   profileEmail: {
     fontSize: 14,
-    color: '#777',
+    fontWeight: 'bold',
+    color: '#333',
   },
   profileImage: {
-  width: 50,
-  height: 50,
-  borderRadius: 40, // circular image
-  marginRight: 10,
-},
+    width: 50,
+    height: 50,
+    borderRadius: 40, // circular image
+    marginRight: 10,
+  },
 
   profilePhone: {
     // Added style for phone number
@@ -1887,7 +1909,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginBottom: 20,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
@@ -1921,7 +1943,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginBottom: 20,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
@@ -1978,7 +2000,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 15,
     top: '50%',
-    transform: [{translateY: -10}], // Center vertically
+    transform: [{ translateY: -10 }], // Center vertically
   },
   updateButton: {
     backgroundColor: '#FF6F00',
@@ -1989,7 +2011,7 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
     elevation: 5,
@@ -2008,7 +2030,7 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 3,
     elevation: 2,
@@ -2048,7 +2070,7 @@ const styles = StyleSheet.create({
     padding: 20,
     alignItems: 'center',
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 5,
